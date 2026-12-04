@@ -46,6 +46,11 @@ export default function OwnerSettings() {
   useEffect(() => {
     void load()
   }, [])
+  // After a save: the status box shows the key now in use.
+  async function refresh() {
+    const r = await fetch('/api/settings', { credentials: 'same-origin', cache: 'no-store' }).catch(() => null)
+    if (r?.ok) setStatus(((await r.json()) as { github: Status }).github)
+  }
 
   async function send(githubToken: string | null) {
     setBusy(true)
@@ -60,7 +65,8 @@ export default function OwnerSettings() {
       const b = (await r.json().catch(() => ({}))) as { ok?: boolean; error?: string }
       if (r.ok && b.ok) {
         setToken('')
-        setNotice({ tone: 'ok', text: githubToken ? 'Saved. Edit Links can use it in about a minute.' : 'Removed.' })
+        setNotice({ tone: 'ok', text: githubToken ? 'Saved.' : 'Removed.' })
+        void refresh()
       } else if (r.status === 401 || r.status === 403) {
         setNotice({ tone: 'error', text: 'Please sign in again, then save.' })
       } else {

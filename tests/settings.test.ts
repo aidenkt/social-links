@@ -69,6 +69,19 @@ describe('the GitHub key', () => {
     const file = JSON.parse(Buffer.from(sent.content, 'base64').toString('utf8'))
     expect(file.sealed).not.toContain(TOKEN)
     expect((await unseal(SECRET, 'github', file.sealed))?.token).toBe(TOKEN)
+    // Set in this browser too, so it works before the commit is deployed.
+    const set = r.headers.getSetCookie().find((c) => c.startsWith('__Host-as.ghkey='))!
+    expect(set).toMatch(/HttpOnly/i)
+    const cookieValue = set.split(';')[0].slice('__Host-as.ghkey='.length)
+    expect(cookieValue).toBe(file.sealed)
+    expect(await readStoreConfig({ SESSION_SECRET: SECRET, LINKS_GITHUB_TOKEN: 'github_pat_old' }, null, cookieValue)).toMatchObject({ token: TOKEN, source: 'settings' })
+  })
+
+  it('the newer of the deployed key and the browser key wins', async () => {
+    const older = await seal(SECRET, 'github', { token: 'github_pat_older' }, 3600, Date.now() - 60_000)
+    const newer = await seal(SECRET, 'github', { token: 'github_pat_newer' }, 3600)
+    expect((await readStoreConfig({ SESSION_SECRET: SECRET }, older, newer))?.token).toBe('github_pat_newer')
+    expect((await readStoreConfig({ SESSION_SECRET: SECRET }, newer, older))?.token).toBe('github_pat_newer')
   })
 
   it('a key that cannot write is not saved; nor is something that is not a token, or a cross-site post', async () => {

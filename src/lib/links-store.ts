@@ -18,6 +18,8 @@ import { checkSections } from './links-schema'
 export const LINKS_PATH = 'src/lib/links.json'
 export const KEY_PATH = 'src/lib/links-key.json'
 const KEY_TTL_S = 10 * 365 * 86400
+/** The Settings key in the owner's browser (sealed like links-key.json), so a new key works at once. */
+export const KEY_COOKIE = '__Host-as.ghkey'
 
 export interface StoreConfig { token: string; repo: string; branch: string; source: 'settings' | 'env' }
 
@@ -27,19 +29,25 @@ function repoOf(env: Record<string, string | undefined>) {
   return /^[\w.-]+\/[\w.-]+$/.test(repo) && /^[\w./-]+$/.test(branch) ? { repo, branch } : null
 }
 
-/** The key saved on the Settings page, if SESSION_SECRET opens it. */
-async function settingsToken(env: Record<string, string | undefined>, sealed: unknown): Promise<string | null> {
+/** A key saved on the Settings page, with when it was saved, if SESSION_SECRET opens it. */
+async function settingsToken(env: Record<string, string | undefined>, sealed: unknown): Promise<{ token: string; at: number } | null> {
   const secret = env.SESSION_SECRET
   if (!secret || secret.length < 32 || typeof sealed !== 'string') return null
   const p = await unseal(secret, 'github', sealed)
-  return typeof p?.token === 'string' && p.token ? p.token : null
+  return typeof p?.token === 'string' && p.token ? { token: p.token, at: typeof p.iat === 'number' ? p.iat : 0 } : null
 }
 
-export async function readStoreConfig(env: Record<string, string | undefined> = process.env, sealed: unknown = savedKey.sealed): Promise<StoreConfig | null> {
+/**
+ * The key to use. A key saved in Settings is committed (links-key.json, used once deployed) and
+ * also set in the owner's browser (KEY_COOKIE), so it works there at once: the newer of the two
+ * wins. Then the Vercel variable.
+ */
+export async function readStoreConfig(env: Record<string, string | undefined> = process.env, sealed: unknown = savedKey.sealed, cookieSealed?: string | null): Promise<StoreConfig | null> {
   const where = repoOf(env)
   if (!where) return null
-  const saved = await settingsToken(env, sealed)
-  if (saved) return { token: saved, ...where, source: 'settings' }
+  const [deployed, browser] = await Promise.all([settingsToken(env, sealed), settingsToken(env, cookieSealed)])
+  const saved = browser && (!deployed || browser.at >= deployed.at) ? browser : deployed
+  if (saved) return { token: saved.token, ...where, source: 'settings' }
   const token = env.LINKS_GITHUB_TOKEN?.trim()
   return token ? { token, ...where, source: 'env' } : null
 }
@@ -135,7 +143,7 @@ export async function canWrite(token: string, env: Record<string, string | undef
  * Saves (or, with null, removes) the Settings key: links-key.json is committed with the new token
  * itself (or, when removing, with the key in use), so a token that cannot write is never saved.
  */
-export async function saveKey(newToken: string | null, current: StoreConfig | null, env: Record<string, string | undefined> = process.env, fetchImpl: typeof fetch = fetch): Promise<{ ok: true } | { error: StoreError }> {
+export async function saveKey(newToken: string | null, current: StoreConfig | null, env: Record<string, string | undefined> = process.env, fetchImpl: typeof fetch = fetch): Promise<{ ok: true; sealed: string | null } | { error: StoreError }> {
   const where = repoOf(env)
   const secret = env.SESSION_SECRET
   const writer = newToken ?? current?.token
@@ -155,7 +163,7 @@ export async function saveKey(newToken: string | null, current: StoreConfig | nu
     })
     if (r.status === 401 || r.status === 403 || r.status === 404) return { error: 'github_denied' }
     if (r.status === 409 || r.status === 422) return { error: 'conflict' }
-    return r.ok ? { ok: true } : { error: 'github_failed' }
+    return r.ok ? { ok: true, sealed } : { error: 'github_failed' }
   } catch {
     return { error: 'github_failed' }
   }

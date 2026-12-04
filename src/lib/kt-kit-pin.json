@@ -2,11 +2,11 @@
   "origin": "https://accounts.aidenkt.com",
   "from": "https://accounts.aidenkt.com/kit/manifest.json",
   "js": {
-    "file": "kit.f2f624070f.js",
-    "integrity": "sha384-cPJ1bpZWYw97lKzcMtLmX6EBZVGUyktSZtJ6JaOu/oOG1X4wA0XbjylkzW3B749X"
+    "file": "kit.0024f0f4a5.js",
+    "integrity": "sha384-bJYcj+gtFBruM9I2EJoqTQRu+t7NrfFrpKAWsHXzifzTp+GhgQ9sId2W9nosD510"
   },
   "css": {
-    "file": "kit.ea6c4a152c.css",
-    "integrity": "sha384-YqFsH/WDWhoBVxctPULz+y1ZtqWDMg9Y4CWF/KBTdsxu+F9BcDk+plseRu8JlSX0"
+    "file": "kit.ccaa5a7ee6.css",
+    "integrity": "sha384-BuUBaVe8tOYozH2kn15PCJJNMGRHR4RUsouoJFs4o0idcfiPNbjUvnP9YeFSwJrB"
   }
 }

@@ -16,6 +16,7 @@ type State =
   | { kind: 'loading' }
   | { kind: 'signed_out' }
   | { kind: 'not_configured' }
+  | { kind: 'denied' }
   | { kind: 'failed'; message: string }
   | { kind: 'ready' }
 
@@ -44,7 +45,10 @@ export default function LinkEditor() {
       const r = await fetch('/api/links', { credentials: 'same-origin', cache: 'no-store' })
       if (r.status === 401) return setState({ kind: 'signed_out' })
       if (r.status === 503) return setState({ kind: 'not_configured' })
-      if (!r.ok) return setState({ kind: 'failed', message: "Couldn't load the links from GitHub. Please try again." })
+      if (!r.ok) {
+        const e = ((await r.json().catch(() => ({}))) as { error?: string }).error
+        return setState(e === 'github_denied' ? { kind: 'denied' } : { kind: 'failed', message: "Couldn't load the links from GitHub. Please try again." })
+      }
       const b = (await r.json()) as { sections: LinkSection[]; sha: string }
       setSections(b.sections)
       setSha(b.sha)
@@ -151,6 +155,7 @@ export default function LinkEditor() {
     const body =
       state.kind === 'loading' ? <p className="text-neutral-500">Loading…</p>
       : state.kind === 'signed_out' ? <p>Please <a className="font-medium underline" href="/login">sign in</a> to edit your links.</p>
+      : state.kind === 'denied' ? <p>GitHub doesn&apos;t accept the saved key anymore (it was revoked, expired, or can&apos;t see this repo). Add a new one in <a className="font-medium underline" href="/settings">Settings</a>.</p>
       : state.kind === 'not_configured' ? (
         <p>Saving isn&apos;t set up yet. Add a GitHub key in <a className="font-medium underline" href="/settings">Settings</a>.</p>
       )

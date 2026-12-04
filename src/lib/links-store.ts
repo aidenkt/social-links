@@ -76,6 +76,11 @@ async function putFile(token: string, c: Pick<StoreConfig, 'repo' | 'branch'>, p
 export async function readLinks(c: StoreConfig, fetchImpl: typeof fetch = fetch): Promise<{ sections: LinkSection[]; sha: string } | { error: StoreError }> {
   try {
     const f = await getFile(c.token, c, LINKS_PATH, fetchImpl)
+    // A key GitHub refuses (revoked, expired, or no access to this repo): say so, not "try again".
+    if (f.status === 401 || f.status === 403 || f.status === 404) {
+      console.warn('[links] read refused', f.status)
+      return { error: 'github_denied' }
+    }
     if (f.status !== 200 || !f.text || !f.sha) {
       console.warn('[links] read', f.status)
       return { error: 'github_failed' }

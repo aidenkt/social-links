@@ -90,6 +90,15 @@ describe('/api/links', () => {
     expect((github[0].init!.headers as Record<string, string>).authorization).toBe('Bearer github_pat_test')
   })
 
+  it('GET with a key GitHub refuses: 502 github_denied', async () => {
+    vi.stubGlobal('fetch', async () => new Response('Bad credentials', { status: 401 }))
+    const { GET } = await import('../src/app/api/links/route')
+    const { cookie } = await ownerCookie()
+    const r = await GET(new NextRequest(`${SITE}/api/links`, { headers: { cookie } }))
+    expect(r.status).toBe(502)
+    expect((await r.json()).error).toBe('github_denied')
+  })
+
   it('GET without the token on Vercel: 503 not_configured', async () => {
     vi.stubEnv('LINKS_GITHUB_TOKEN', '')
     const { GET } = await import('../src/app/api/links/route')

@@ -29,7 +29,7 @@ interface MenuItem {
 
 interface Kit {
   supply?: (
-    person: { displayName: string; handle?: string | null; avatarUrl: string; bannerUrl?: string | null; profileUrl?: string | null } | null,
+    person: { displayName: string; handle?: string | null; avatarUrl: string; bannerUrl?: string | null; profileUrl?: string | null; apps?: unknown[] } | null,
     opts?: { onLogOut?: () => void | Promise<void> }
   ) => void
   menuItems?: (items: MenuItem[]) => void
@@ -72,7 +72,7 @@ function loadKit(): Promise<Kit | null> {
 }
 
 export default function OwnerCorner() {
-  const [owner, setOwner] = useState<{ profile: Profile; csrf: string } | null>(null)
+  const [owner, setOwner] = useState<{ profile: Profile; apps: unknown[]; csrf: string } | null>(null)
   const [preview, setPreview] = useState(false)
   const setPreviewRef = useRef(setPreview)
 
@@ -82,8 +82,8 @@ export default function OwnerCorner() {
     fetch('/auth/session', { credentials: 'same-origin', cache: 'no-store', signal: ctl.signal })
       .then((r) => (r.ok ? r.json() : null))
       .then((body: unknown) => {
-        const b = body as { signedIn?: unknown; profile?: Profile; csrf?: unknown } | null
-        if (b && b.signedIn === true && b.profile && typeof b.csrf === 'string') setOwner({ profile: b.profile, csrf: b.csrf })
+        const b = body as { signedIn?: unknown; profile?: Profile; apps?: unknown; csrf?: unknown } | null
+        if (b && b.signedIn === true && b.profile && typeof b.csrf === 'string') setOwner({ profile: b.profile, apps: Array.isArray(b.apps) ? b.apps : [], csrf: b.csrf })
       })
       .catch(() => {})
     return () => ctl.abort()
@@ -106,6 +106,8 @@ export default function OwnerCorner() {
           avatarUrl,
           bannerUrl: '/owner-banner.svg',
           profileUrl: '/',
+          // Your Apps tiles read at sign-in: the kit's app switcher (the grid).
+          apps: owner.apps,
         },
         {
           onLogOut: async () => {

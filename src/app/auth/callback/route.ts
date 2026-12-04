@@ -1,7 +1,7 @@
 import type { NextRequest } from 'next/server'
 import { readAuthConfig } from '../../../lib/auth/config'
 import { messagePage, MESSAGES, redirectTo } from '../../../lib/auth/http'
-import { checkCallback, exchangeCode, parseLoginState, remoteJwks, reportIdentity, verifyIdToken } from '../../../lib/auth/oidc'
+import { checkCallback, exchangeCode, fetchApps, parseLoginState, remoteJwks, reportIdentity, verifyIdToken } from '../../../lib/auth/oidc'
 import { OWNER_PICTURE_WEBP_BASE64 } from '../../../lib/auth/owner-picture'
 import { unseal } from '../../../lib/auth/seal'
 import { clearLoginCookie, LOGIN_COOKIE, startSession } from '../../../lib/auth/session'
@@ -15,7 +15,8 @@ export const dynamic = 'force-dynamic'
  * client secret and PKCE verifier, and the ID token is verified (signature, iss, aud,
  * nonce, exp). Only the owner (is_owner === true) gets a session; anyone else sees a short
  * refusal and gets nothing. For the owner, aiden.social's profile is reported to KT
- * Accounts with the access token, which is then dropped.
+ * Accounts with the access token, and the Your Apps tiles are read with it (for the kit's
+ * app switcher); the token is then dropped.
  */
 export async function GET(req: NextRequest) {
   const config = readAuthConfig()
@@ -43,16 +44,16 @@ export async function GET(req: NextRequest) {
   if (!person) return fail(MESSAGES.retry, true)
   if (!person.isOwner) return fail(MESSAGES.notOwner, false, 403)
 
-  const report = await reportIdentity(config.issuer, tokens.accessToken, {
+  const [report, apps] = await Promise.all([reportIdentity(config.issuer, tokens.accessToken, {
     ...OWNER_PROFILE,
     picture: Uint8Array.from(Buffer.from(OWNER_PICTURE_WEBP_BASE64, 'base64')),
-  })
+  }), fetchApps(config.issuer, tokens.accessToken)])
   if (report.identity !== 200 || report.picture !== 201) {
     console.warn('[kt-signin] identity report incomplete', report)
   }
 
   const res = redirectTo(new URL('/', req.nextUrl.origin))
   clearLoginCookie(res)
-  await startSession(res, config.sessionSecret, { sub: person.sub, ktPicture: person.picture })
+  await startSession(res, config.sessionSecret, { sub: person.sub, ktPicture: person.picture, apps })
   return res
 }

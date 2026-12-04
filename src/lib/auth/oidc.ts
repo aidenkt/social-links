@@ -223,3 +223,59 @@ export async function reportIdentity(
   )
   return { identity: identityStatus, picture: pictureStatus }
 }
+
+/** One of the person's Your Apps tiles, as KT Accounts sends it (GET /oauth/apps). */
+export interface AppTile {
+  id: string
+  name: string
+  href: string
+  iconUrl: string | null
+  builtin: string | null
+  color: string
+  accent: string
+}
+
+/**
+ * The person's Your Apps tiles (KT Accounts GET /oauth/apps, for 1st Party apps), so the kit can
+ * draw the app switcher. Read once at sign-in with the access token, which is then dropped.
+ * Best effort: on any failure, null (no switcher). Only https links, and icons on the accounts
+ * origin, are kept (the kit draws nothing else either).
+ */
+export async function fetchApps(issuer: string, accessToken: string, fetchImpl: typeof fetch = fetch): Promise<AppTile[] | null> {
+  try {
+    const r = await fetchImpl(new URL('/oauth/apps', issuer), {
+      headers: { authorization: `Bearer ${accessToken}`, accept: 'application/json' },
+      cache: 'no-store',
+      redirect: 'error',
+      signal: AbortSignal.timeout(5_000),
+    })
+    if (!r.ok) {
+      console.warn('[kt-signin] /oauth/apps', r.status)
+      return null
+    }
+    const body = (await r.json()) as { apps?: unknown }
+    return cleanApps(body.apps, new URL(issuer).origin)
+  } catch {
+    return null
+  }
+}
+
+/** Tiles kept as the kit draws them: at most 20, short strings, https links, accounts-origin icons. */
+export function cleanApps(list: unknown, accountsOrigin: string): AppTile[] {
+  const str = (v: unknown, n: number) => (typeof v === 'string' ? v.slice(0, n) : null)
+  return (Array.isArray(list) ? list : []).slice(0, 20).flatMap((t: Record<string, unknown> | null) => {
+    const name = str(t?.name, 60)
+    const href = str(t?.href, 300)
+    if (!t || !name || !href || !/^https:\/\//.test(href)) return []
+    const icon = str(t.iconUrl, 300)
+    return [{
+      id: str(t.id, 64) ?? '',
+      name,
+      href,
+      iconUrl: icon && icon.startsWith(`${accountsOrigin}/media/a/`) ? icon : null,
+      builtin: str(t.builtin, 32),
+      color: str(t.color, 32) ?? '',
+      accent: /^#[0-9A-Fa-f]{6}$/.test(String(t.accent)) ? String(t.accent) : '#15DD7D',
+    }]
+  })
+}

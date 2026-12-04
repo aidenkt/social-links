@@ -40,6 +40,11 @@ beforeEach(() => {
     }
     if (url === `${ISS}/oauth/identity`) return Response.json({ identity: {} })
     if (url === `${ISS}/oauth/identity/picture`) return Response.json({ ok: true }, { status: 201 })
+    if (url === `${ISS}/oauth/apps`) return Response.json({ apps: [
+      { id: 'a1', name: 'akt.gg', href: 'https://akt.gg/', iconUrl: `${ISS}/media/a/x.svg`, builtin: null, color: 'disney-pink', accent: '#FF4FA0' },
+      { id: 'a2', name: 'Bad', href: 'javascript:alert(1)', iconUrl: null, builtin: null, color: '', accent: '#000000' },
+      { id: 'a3', name: 'Elsewhere icon', href: 'https://x.test/', iconUrl: 'https://evil.test/i.png', builtin: null, color: '', accent: 'red' },
+    ] })
     return new Response('not found', { status: 404 })
   })
 })
@@ -109,6 +114,12 @@ describe('sign-in routes', () => {
     expect(s.status).toBe(200)
     const body = await s.json()
     expect(body.profile).toEqual({ displayName: 'Aiden Tabrizi', handle: 'aidenkt', picture: '/favicon.png', fallbackPicture: `${ISS}/media/p.webp` })
+    // Your Apps tiles, read at sign-in with the access token: https links only, icons only from KT.
+    expect(calls.find((c) => c.url === `${ISS}/oauth/apps`)!.init!.headers).toMatchObject({ authorization: `Bearer kto_${'a'.repeat(43)}` })
+    expect(body.apps).toEqual([
+      { id: 'a1', name: 'akt.gg', href: 'https://akt.gg/', iconUrl: `${ISS}/media/a/x.svg`, builtin: null, color: 'disney-pink', accent: '#FF4FA0' },
+      { id: 'a3', name: 'Elsewhere icon', href: 'https://x.test/', iconUrl: null, builtin: null, color: '', accent: '#15DD7D' },
+    ])
 
     const { POST } = await import('../src/app/auth/logout/route')
     const noToken = await POST(new NextRequest(`${SITE}/auth/logout`, { method: 'POST', headers: { cookie: `__Host-as.session=${sessionCookie}`, origin: SITE } }))

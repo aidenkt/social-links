@@ -29,6 +29,7 @@ export async function GET(req: NextRequest) {
       picture: OWNER_PROFILE.picture,
       fallbackPicture: session.ktPicture,
     },
+    apps: session.apps ?? [],
     csrf: session.csrf,
   })
 }

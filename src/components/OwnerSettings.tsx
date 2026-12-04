@@ -13,9 +13,9 @@ type Status = { source: 'settings' | 'env' | null; canWrite: 'yes' | 'no' | 'unk
 const NEW_TOKEN_URL = 'https://github.com/settings/personal-access-tokens/new'
 
 const ERRORS: Record<string, string> = {
-  invalid_token: 'That doesn’t look like a GitHub token. It starts with github_pat_.',
-  cannot_write: 'GitHub won’t let that token write to aidenkt/social-links. Set Repository access to Only select repositories → social-links, and Contents to Read and write.',
-  conflict: 'The key changed somewhere else. Reload and try again.',
+  invalid_token: 'That isn’t a GitHub key. It starts with github_pat_.',
+  cannot_write: 'That key can’t make changes to social-links. Check its access and permissions below.',
+  conflict: 'The key was just changed somewhere else. Reload and try again.',
   github_failed: 'Couldn’t reach GitHub. Please try again.',
   not_configured: 'Please add a key first.',
 }
@@ -60,7 +60,7 @@ export default function OwnerSettings() {
       const b = (await r.json().catch(() => ({}))) as { ok?: boolean; error?: string }
       if (r.ok && b.ok) {
         setToken('')
-        setNotice({ tone: 'ok', text: githubToken ? 'Saved. It can write, and the editor uses it after the next deploy, in about a minute.' : 'Removed. The editor goes back to the Vercel variable, if there is one, after the next deploy.' })
+        setNotice({ tone: 'ok', text: githubToken ? 'Saved. Edit Links can use it in about a minute.' : 'Removed.' })
       } else if (r.status === 401 || r.status === 403) {
         setNotice({ tone: 'error', text: 'Please sign in again, then save.' })
       } else {
@@ -96,23 +96,22 @@ export default function OwnerSettings() {
     )
   }
 
-  const where = status?.source === 'settings' ? 'saved here' : status?.source === 'env' ? 'from the Vercel variable LINKS_GITHUB_TOKEN' : null
   return (
     <>
       {header}
       <section className={card} aria-labelledby="gh-title">
         <h2 id="gh-title" className="text-base font-bold">GitHub Key</h2>
         <p className="mt-1 text-sm text-neutral-600">
-          Edit Links saves by committing to aidenkt/social-links with this key.
+          Edit Links uses it to save your changes.
         </p>
 
         <div className="mt-4 flex items-start gap-2 rounded-lg bg-neutral-50 p-3 text-sm">
           {status?.canWrite === 'yes' ? <Check size={18} className="mt-px shrink-0 text-green-700" aria-hidden /> : <TriangleAlert size={18} className="mt-px shrink-0 text-amber-600" aria-hidden />}
           <p>
-            {!status?.source ? 'No key yet. Edit Links can’t save until you add one.'
-              : status.canWrite === 'yes' ? `A key is set (${where}), and it can write to the repo.`
-              : status.canWrite === 'no' ? `A key is set (${where}), but GitHub won’t let it write. Add a new one below.`
-              : `A key is set (${where}). GitHub didn’t answer the check just now.`}
+            {!status?.source ? 'Not connected. Add a key so Edit Links can save.'
+              : status.canWrite === 'yes' ? 'Connected. Edit Links can save.'
+              : status.canWrite === 'no' ? 'This key stopped working. Add a new one.'
+              : 'Couldn’t check the key with GitHub. Try again in a moment.'}
           </p>
         </div>
 
@@ -124,7 +123,7 @@ export default function OwnerSettings() {
           }}
         >
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-semibold">{status?.source ? 'New Key' : 'Key'}</span>
+            <span className="text-sm font-semibold">{status?.canWrite === 'yes' ? 'Replace Key' : 'Key'}</span>
             <input
               type="password"
               autoComplete="off"

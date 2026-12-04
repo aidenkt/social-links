@@ -129,7 +129,7 @@ export default function LinkEditor() {
       } else if (r.status === 401 || r.status === 403) {
         setNotice({ tone: 'error', text: 'Please sign in again, then save.' })
       } else if (b.error === 'github_denied') {
-        setNotice({ tone: 'error', text: "GitHub refused the save: the key can't write to the repo. Add a new one in Settings." })
+        setNotice({ tone: 'error', text: "Couldn't save: the GitHub key stopped working. Add a new one in Settings." })
       } else if (r.status === 503) {
         setState({ kind: 'not_configured' })
       } else {
@@ -155,9 +155,9 @@ export default function LinkEditor() {
     const body =
       state.kind === 'loading' ? <p className="text-neutral-500">Loading…</p>
       : state.kind === 'signed_out' ? <p>Please <a className="font-medium underline" href="/login">sign in</a> to edit your links.</p>
-      : state.kind === 'denied' ? <p>GitHub doesn&apos;t accept the saved key anymore (it was revoked, expired, or can&apos;t see this repo). Add a new one in <a className="font-medium underline" href="/settings">Settings</a>.</p>
+      : state.kind === 'denied' ? <p>The GitHub key stopped working. Add a new one in <a className="font-medium underline" href="/settings">Settings</a>.</p>
       : state.kind === 'not_configured' ? (
-        <p>Saving isn&apos;t set up yet. Add a GitHub key in <a className="font-medium underline" href="/settings">Settings</a>.</p>
+        <p>Add a GitHub key in <a className="font-medium underline" href="/settings">Settings</a> to edit your links.</p>
       )
       : <p>{state.message} <button className="font-medium underline" onClick={() => void load()}>Try Again</button></p>
     return <>{header}<div className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">{body}</div></>

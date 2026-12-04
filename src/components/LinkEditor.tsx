@@ -123,7 +123,7 @@ export default function LinkEditor() {
       if (r.ok && b.sha) {
         setSha(b.sha)
         setSaved(JSON.stringify(sections))
-        setNotice({ tone: 'ok', text: 'Saved. The page shows it in about a minute.' })
+        setNotice({ tone: 'ok', text: 'Saved.' })
       } else if (r.status === 409) {
         setNotice({ tone: 'error', text: 'The links changed somewhere else since you opened this. Reload to get them, then make your change again.' })
       } else if (r.status === 401 || r.status === 403) {

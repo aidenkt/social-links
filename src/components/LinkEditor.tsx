@@ -124,6 +124,8 @@ export default function LinkEditor() {
         setNotice({ tone: 'error', text: 'The links changed somewhere else since you opened this. Reload to get them, then make your change again.' })
       } else if (r.status === 401 || r.status === 403) {
         setNotice({ tone: 'error', text: 'Please sign in again, then save.' })
+      } else if (b.error === 'github_denied') {
+        setNotice({ tone: 'error', text: "GitHub refused the save: the LINKS_GITHUB_TOKEN on Vercel can't write to aidenkt/social-links. Give it Contents: Read and write." })
       } else if (r.status === 503) {
         setState({ kind: 'not_configured' })
       } else {

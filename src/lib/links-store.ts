@@ -33,7 +33,8 @@ const headers = (c: StoreConfig) => ({
   'user-agent': 'aiden.social-editor',
 })
 
-export type StoreError = 'not_configured' | 'conflict' | 'github_failed'
+/** github_denied: GitHub refused the token (401/403/404): it cannot write this repo's contents. */
+export type StoreError = 'not_configured' | 'conflict' | 'github_denied' | 'github_failed'
 
 /** The links as committed now (not as deployed: a save may still be deploying), with the file's sha. */
 export async function readLinks(c: StoreConfig, fetchImpl: typeof fetch = fetch): Promise<{ sections: LinkSection[]; sha: string } | { error: StoreError }> {
@@ -65,6 +66,10 @@ export async function writeLinks(c: StoreConfig, sections: LinkSection[], sha: s
       signal: AbortSignal.timeout(10_000),
     })
     if (r.status === 409 || r.status === 422) return { error: 'conflict' }
+    if (r.status === 401 || r.status === 403 || r.status === 404) {
+      console.warn('[links] write refused', r.status, (await r.text().catch(() => '')).slice(0, 200))
+      return { error: 'github_denied' }
+    }
     if (!r.ok) {
       console.warn('[links] write', r.status)
       return { error: 'github_failed' }

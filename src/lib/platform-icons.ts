@@ -10,6 +10,7 @@ export const PLATFORM_ICON_PATHS = [
   '/platform/linkedin.webp',
   '/platform/mail.webp',
   '/platform/medium.webp',
+  '/platform/retro.webp',
   '/platform/snapchat.webp',
   '/platform/spotify.webp',
   '/platform/threads.webp',

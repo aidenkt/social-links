@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic'
  *   GET  -> { sections, sha } as committed now
  *   POST { sections, sha } -> commits links.json (CSRF token in X-CSRF-Token) -> { sha, commit }
  * Errors: 401 not signed in, 403 cross-site or bad CSRF, 400 { error: 'invalid', message },
- * 409 conflict (changed since loaded), 503 not_configured (no LINKS_GITHUB_TOKEN), 502 github_failed.
+ * 409 conflict (changed since loaded), 503 not_configured (no LINKS_GITHUB_TOKEN), 502 github_denied (the token cannot write) or github_failed.
  */
 async function owner(req: NextRequest): Promise<{ ok: false; res: NextResponse } | { ok: true; session: OwnerSession }> {
   const site = req.headers.get('sec-fetch-site')
@@ -24,7 +24,7 @@ async function owner(req: NextRequest): Promise<{ ok: false; res: NextResponse }
   return { ok: true, session }
 }
 
-const STATUS = { not_configured: 503, conflict: 409, github_failed: 502 } as const
+const STATUS = { not_configured: 503, conflict: 409, github_denied: 502, github_failed: 502 } as const
 
 export async function GET(req: NextRequest) {
   const o = await owner(req)

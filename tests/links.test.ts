@@ -125,5 +125,9 @@ describe('/api/links', () => {
     expect(github.some((c) => c.init?.method === 'PUT')).toBe(false)
     putStatus = 409
     expect((await post({ sections: clone(), sha: SHA }, { cookie, 'x-csrf-token': csrf })).status).toBe(409)
+    putStatus = 403
+    const denied = await post({ sections: clone(), sha: SHA }, { cookie, 'x-csrf-token': csrf })
+    expect(denied.status).toBe(502)
+    expect((await denied.json()).error).toBe('github_denied')
   })
 })

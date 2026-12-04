@@ -113,7 +113,7 @@ describe('sign-in routes', () => {
     const s = await sessionGET(new NextRequest(`${SITE}/auth/session`, { headers: { cookie: `__Host-as.session=${sessionCookie}`, 'sec-fetch-site': 'same-origin' } }))
     expect(s.status).toBe(200)
     const body = await s.json()
-    expect(body.profile).toEqual({ displayName: 'Aiden Tabrizi', handle: 'aidenkt', picture: '/favicon.png', fallbackPicture: `${ISS}/media/p.webp` })
+    expect(body.profile).toEqual({ displayName: 'Aiden Tabrizi', handle: 'aidenkt', picture: '/owner/picture', fallbackPicture: '/favicon.png' })
     // Your Apps tiles, read at sign-in with the access token: https links only, icons only from KT.
     expect(calls.find((c) => c.url === `${ISS}/oauth/apps`)!.init!.headers).toMatchObject({ authorization: `Bearer kto_${'a'.repeat(43)}` })
     expect(body.apps).toEqual([

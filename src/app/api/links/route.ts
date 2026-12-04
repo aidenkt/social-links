@@ -29,7 +29,7 @@ const STATUS = { not_configured: 503, conflict: 409, github_denied: 502, github_
 export async function GET(req: NextRequest) {
   const o = await owner(req)
   if (!o.ok) return o.res
-  const store = readStoreConfig()
+  const store = await readStoreConfig()
   if (!store) return json({ error: 'not_configured' }, 503)
   const r = await readLinks(store)
   return 'error' in r ? json({ error: r.error }, STATUS[r.error]) : json(r)
@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
   const o = await owner(req)
   if (!o.ok) return o.res
   if (!safeEqual(req.headers.get('x-csrf-token') ?? '', o.session.csrf)) return json({ error: 'forbidden' }, 403)
-  const store = readStoreConfig()
+  const store = await readStoreConfig()
   if (!store) return json({ error: 'not_configured' }, 503)
   const body = (await req.json().catch(() => null)) as { sections?: unknown; sha?: unknown } | null
   if (!body || typeof body.sha !== 'string' || !/^[0-9a-f]{40}$/.test(body.sha)) return json({ error: 'invalid', message: 'Please reload the editor and try again.' }, 400)

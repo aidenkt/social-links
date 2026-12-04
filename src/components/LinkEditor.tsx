@@ -125,7 +125,7 @@ export default function LinkEditor() {
       } else if (r.status === 401 || r.status === 403) {
         setNotice({ tone: 'error', text: 'Please sign in again, then save.' })
       } else if (b.error === 'github_denied') {
-        setNotice({ tone: 'error', text: "GitHub refused the save: the LINKS_GITHUB_TOKEN on Vercel can't write to aidenkt/social-links. Give it Contents: Read and write." })
+        setNotice({ tone: 'error', text: "GitHub refused the save: the key can't write to the repo. Add a new one in Settings." })
       } else if (r.status === 503) {
         setState({ kind: 'not_configured' })
       } else {
@@ -152,7 +152,7 @@ export default function LinkEditor() {
       state.kind === 'loading' ? <p className="text-neutral-500">Loading…</p>
       : state.kind === 'signed_out' ? <p>Please <a className="font-medium underline" href="/login">sign in</a> to edit your links.</p>
       : state.kind === 'not_configured' ? (
-        <p>Saving isn&apos;t set up yet: aiden.social needs a <code className="rounded bg-neutral-100 px-1">LINKS_GITHUB_TOKEN</code> on Vercel (a GitHub token for this repo that can write its contents).</p>
+        <p>Saving isn&apos;t set up yet. Add a GitHub key in <a className="font-medium underline" href="/settings">Settings</a>.</p>
       )
       : <p>{state.message} <button className="font-medium underline" onClick={() => void load()}>Try Again</button></p>
     return <>{header}<div className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">{body}</div></>

@@ -26,8 +26,10 @@ export async function GET(req: NextRequest) {
     profile: {
       displayName: OWNER_PROFILE.displayName,
       handle: OWNER_PROFILE.handle,
-      picture: OWNER_PROFILE.picture,
-      fallbackPicture: session.ktPicture,
+      // The owner's current KT picture (fetched for the corner by /owner/picture); without one,
+      // the site's own mark.
+      picture: '/owner/picture',
+      fallbackPicture: OWNER_PROFILE.picture,
     },
     apps: session.apps ?? [],
     csrf: session.csrf,

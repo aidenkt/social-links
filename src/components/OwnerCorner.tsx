@@ -72,10 +72,11 @@ function loadKit(): Promise<Kit | null> {
   })
 }
 
-/** The owner's own items in the kit's menu: Edit Links (the editor at /edit) and Preview Mode. */
+/** The owner's own items in the kit's menu: Edit Links (/edit), Settings (/settings) and Preview Mode. */
 function menu(setPreview: (on: boolean) => void): MenuItem[] {
   return [
     { label: 'Edit Links', icon: 'pencil', onSelect: () => window.location.assign('/edit') },
+    { label: 'Settings', icon: 'settings', onSelect: () => window.location.assign('/settings') },
     { label: 'Preview Mode', icon: 'eye', toggle: true, checked: false, onChange: (on) => setPreview(on) },
   ]
 }

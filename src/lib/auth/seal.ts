@@ -8,7 +8,7 @@ import { EncryptJWT, jwtDecrypt, base64url } from 'jose'
  */
 const enc = new TextEncoder()
 
-export type SealPurpose = 'login' | 'session'
+export type SealPurpose = 'login' | 'session' | 'github'
 
 const keyCache = new Map<string, Promise<Uint8Array>>()
 

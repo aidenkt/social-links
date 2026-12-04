@@ -75,6 +75,14 @@
           "url": "https://instagram.com/aidentabrizi",
           "icon": "/platform/instagram.webp",
           "buttonColor": "#FF0068"
+        },
+        {
+          "platform": "Retro",
+          "handle": "@aidenkt",
+          "cta": "Add",
+          "url": "https://retro.app/u/aidenkt",
+          "icon": "/platform/retro.webp",
+          "buttonColor": "#000000"
         }
       ]
     },

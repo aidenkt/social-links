@@ -25,6 +25,7 @@ interface MenuItem {
   toggle?: boolean
   checked?: boolean
   onChange?: (checked: boolean) => void
+  onSelect?: () => void
 }
 
 interface Kit {
@@ -71,6 +72,14 @@ function loadKit(): Promise<Kit | null> {
   })
 }
 
+/** The owner's own items in the kit's menu: Edit Links (the editor at /edit) and Preview Mode. */
+function menu(setPreview: (on: boolean) => void): MenuItem[] {
+  return [
+    { label: 'Edit Links', icon: 'pencil', onSelect: () => window.location.assign('/edit') },
+    { label: 'Preview Mode', icon: 'eye', toggle: true, checked: false, onChange: (on) => setPreview(on) },
+  ]
+}
+
 export default function OwnerCorner() {
   const [owner, setOwner] = useState<{ profile: Profile; apps: unknown[]; csrf: string } | null>(null)
   const [preview, setPreview] = useState(false)
@@ -96,9 +105,7 @@ export default function OwnerCorner() {
     void (async () => {
       const [k, avatarUrl] = await Promise.all([loadKit(), pictureThatLoads(owner.profile)])
       if (cancelled || !k?.supply || !k.menuItems) return
-      k.menuItems([
-        { label: 'Preview Mode', icon: 'eye', toggle: true, checked: false, onChange: (on) => setPreviewRef.current(on) },
-      ])
+      k.menuItems(menu(setPreviewRef.current))
       k.supply(
         {
           displayName: owner.profile.displayName,
@@ -137,9 +144,7 @@ export default function OwnerCorner() {
       window.addEventListener('keydown', onKey)
       return () => window.removeEventListener('keydown', onKey)
     }
-    k?.menuItems?.([
-      { label: 'Preview Mode', icon: 'eye', toggle: true, checked: false, onChange: (on) => setPreviewRef.current(on) },
-    ])
+    k?.menuItems?.(menu(setPreviewRef.current))
   }, [preview])
 
   if (!owner) return null

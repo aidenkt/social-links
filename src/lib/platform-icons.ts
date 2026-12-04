@@ -1,6 +1,7 @@
-/** Paths under `public/platform` — keep in sync with `SectionPicker` SocialAccount `src` values. */
+/** Every icon under `public/platform`: the ones a link may use (links.json, and the editor's choices). */
 export const PLATFORM_ICON_PATHS = [
   '/platform/applemusic.webp',
+  '/platform/berkeley.webp',
   '/platform/bluesky.webp',
   '/platform/discord.webp',
   '/platform/github.webp',
@@ -14,5 +15,6 @@ export const PLATFORM_ICON_PATHS = [
   '/platform/threads.webp',
   '/platform/tidal.webp',
   '/platform/tiktok.webp',
+  '/platform/twitter.webp',
   '/platform/youtube.webp',
 ] as const

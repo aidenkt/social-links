@@ -13,14 +13,8 @@ import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { ChevronDown } from 'lucide-react'
 import SocialAccount from './SocialAccount'
-import SectionPickerSkeleton from './SectionPickerSkeleton'
 import GlassPanel from './GlassPanel'
 import {
-  DESKTOP_NAV_BRIDGE_CLASS,
-  DESKTOP_NAV_CAP_CLASS,
-  DESKTOP_NAV_CAP_SHELL_CLASS,
-  DESKTOP_NAV_CAP_STROKE_CLASS,
-  DESKTOP_NAV_CAP_WRAP_CLASS,
   DESKTOP_NAV_TABS_CLASS,
   GLASS_PANEL_MENU_OVERFLOW_CLASS,
   GLASS_PANEL_PADDING_CLASS,
@@ -36,19 +30,17 @@ import {
   SECTION_MENU_MIN_SCROLL_HEIGHT_PX,
   SECTION_MENU_TRIGGER_CLASS,
 } from '../lib/social-panel'
-import {
-  BACKGROUND_READY_ATTR,
-  BACKGROUND_READY_EVENT,
-} from '../lib/background-ready'
 import { normalizeSectionParam, type SectionId } from '../lib/sections'
 import { LINK_SECTIONS } from '../lib/links'
 import { captureEvent } from '../lib/posthog-capture'
 
+// Quick crossfade: the new section comes in while the old one leaves (layers are absolutely
+// positioned in the fixed-height slot, so they overlap instead of waiting on each other).
 const socialListSectionTransition = {
-  initial: { opacity: 0, y: 10, filter: 'blur(6px)' },
-  animate: { opacity: 1, y: 0, filter: 'blur(0px)' },
-  exit: { opacity: 0, y: -8, filter: 'blur(5px)' },
-  transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] as const },
+  initial: { opacity: 0, y: 6 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: -4, transition: { duration: 0.1, ease: 'easeOut' } },
+  transition: { duration: 0.16, ease: [0.22, 1, 0.36, 1] as const },
 }
 
 function SocialListSectionLayer({
@@ -183,37 +175,6 @@ export default function SectionPicker({
     }
   }, [showSectionControls, pathname])
 
-  const [bgReady, setBgReady] = useState(false)
-
-  useLayoutEffect(() => {
-    if (typeof document === 'undefined') return
-    if (document.documentElement.getAttribute(BACKGROUND_READY_ATTR) === '1') {
-      setBgReady(true)
-    }
-  }, [])
-
-  useEffect(() => {
-    const onReady = () => setBgReady(true)
-    if (typeof document !== 'undefined' && document.documentElement.getAttribute(BACKGROUND_READY_ATTR) === '1') {
-      setBgReady(true)
-      return
-    }
-    window.addEventListener(BACKGROUND_READY_EVENT, onReady)
-    return () => window.removeEventListener(BACKGROUND_READY_EVENT, onReady)
-  }, [])
-
-  if (!bgReady) {
-    return (
-      <SectionPickerSkeleton
-        headlineFontClassName={headlineFontClassName}
-        headlineLines={headlineLines}
-        showSectionControls={showSectionControls}
-        activeSectionId={initialSection}
-        sectionSummaries={sections.map(({ id, label }) => ({ id, label }))}
-      />
-    )
-  }
-
   const handleSectionChange = (sectionId: SectionId) => {
 	captureEvent('section_changed', {
 	  section: sectionId,
@@ -313,7 +274,7 @@ export default function SectionPicker({
 		<GlassPanel className={GLASS_PANEL_PADDING_CLASS}>
 		  <div className="-mt-1 px-2 py-1 md:-mt-1.5 md:py-1.5">{headlineEl}</div>
 		  <div className={SOCIAL_LIST_SLOT_CLASS}>
-			<AnimatePresence mode="wait" initial={false}>
+			<AnimatePresence initial={false}>
 			  <SocialListSectionLayer key={activeSection} sectionId={activeSection} reduceMotion={reduceMotion}>
 				{renderContent()}
 			  </SocialListSectionLayer>
@@ -397,7 +358,7 @@ export default function SectionPicker({
 		  </div>
 		</motion.div>
 		<div className={`${SOCIAL_LIST_SLOT_CLASS} z-0`}>
-		  <AnimatePresence mode="wait" initial={false}>
+		  <AnimatePresence initial={false}>
 		    <SocialListSectionLayer key={activeSection} sectionId={activeSection} reduceMotion={reduceMotion}>
 		      {renderContent()}
 		    </SocialListSectionLayer>
@@ -405,42 +366,29 @@ export default function SectionPicker({
 		</div>
 	      </GlassPanel>
 	      <div className="relative left-1/2 mb-3 hidden w-[100dvw] max-w-[100dvw] -translate-x-1/2 px-4 md:mb-3 md:block">
-		  <div className="relative mx-auto flex w-fit max-w-full flex-col items-center px-6 pt-3 pb-3 text-center">
-		    <div className={`pointer-events-none absolute inset-x-0 top-2 ${DESKTOP_NAV_CAP_WRAP_CLASS}`} aria-hidden>
-		      <div className={DESKTOP_NAV_CAP_SHELL_CLASS}>
-		        <div className={DESKTOP_NAV_CAP_CLASS} />
-		      </div>
-		      <div className={DESKTOP_NAV_CAP_STROKE_CLASS} />
-		    </div>
-		    <div className="relative z-10 px-10 pt-1 pb-2">{headlineEl}</div>
-		    <div className="relative mx-auto w-max max-w-full">
-		      <div
-		        className={`pointer-events-none absolute left-1/2 z-[11] h-[7px] -translate-x-1/2 rounded-none ${DESKTOP_NAV_BRIDGE_CLASS}`}
-		        style={{ top: '-5px' }}
-		        aria-hidden
-		      />
-		      <div
-		        className={`pointer-events-auto relative z-10 ${DESKTOP_NAV_TABS_CLASS}`}
-		        role="tablist"
-		      >
-			{sections.map((section, index) => (
-			  <button
-				type="button"
-				key={section.id}
-				ref={(element) => { tabRefs.current[index] = element }}
-				role="tab"
-				id={`section-tab-${section.id}`}
-				aria-controls={SECTION_PANEL_ID}
-				aria-selected={activeSection === section.id}
-				tabIndex={activeSection === section.id ? 0 : -1}
-				onClick={() => handleSectionChange(section.id as SectionId)}
-				onKeyDown={(event) => handleTabKeyDown(event, index)}
-				className={getDesktopNavTabClassName(activeSection === section.id, true)}
-			  >
-				{section.label}
-			  </button>
-			))}
-		      </div>
+		  <div className="relative mx-auto flex w-fit max-w-full flex-col items-center gap-3 px-6 pt-3 pb-3 text-center">
+		    <div className="px-10 pt-1">{headlineEl}</div>
+		    <div
+		      className={`pointer-events-auto relative ${DESKTOP_NAV_TABS_CLASS}`}
+		      role="tablist"
+		    >
+		      {sections.map((section, index) => (
+			<button
+			  type="button"
+			  key={section.id}
+			  ref={(element) => { tabRefs.current[index] = element }}
+			  role="tab"
+			  id={`section-tab-${section.id}`}
+			  aria-controls={SECTION_PANEL_ID}
+			  aria-selected={activeSection === section.id}
+			  tabIndex={activeSection === section.id ? 0 : -1}
+			  onClick={() => handleSectionChange(section.id as SectionId)}
+			  onKeyDown={(event) => handleTabKeyDown(event, index)}
+			  className={getDesktopNavTabClassName(activeSection === section.id, true)}
+			>
+			  {section.label}
+			</button>
+		      ))}
 		    </div>
 		  </div>
 		</div>
@@ -460,7 +408,7 @@ export default function SectionPicker({
 		  <div aria-hidden className={GLASS_PANEL_BRAND_TINT_CLASS} />
 		  <div className="relative z-10 w-full">
 		    <div className={SOCIAL_LIST_SLOT_CLASS}>
-		      <AnimatePresence mode="wait" initial={false}>
+		      <AnimatePresence initial={false}>
 		        <SocialListSectionLayer key={activeSection} sectionId={activeSection} reduceMotion={reduceMotion}>
 		          {renderContent()}
 		        </SocialListSectionLayer>

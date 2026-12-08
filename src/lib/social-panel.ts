@@ -24,17 +24,7 @@ export const GLASS_PANEL_BRAND_TINT_CLASS = 'glass-panel-brand-tint'
 /** Use on mobile home glass shell so the section dropdown is not clipped. */
 export const GLASS_PANEL_MENU_OVERFLOW_CLASS = 'glass-panel-menu-overflow'
 
-/** Desktop custom nav — opaque white aligned with `glass-panel` (see `globals.css`). */
-export const DESKTOP_NAV_CAP_WRAP_CLASS = 'desktop-nav-cap-wrap'
-
-export const DESKTOP_NAV_CAP_SHELL_CLASS = 'desktop-nav-cap-shell'
-
-export const DESKTOP_NAV_CAP_CLASS = 'desktop-nav-cap'
-
-export const DESKTOP_NAV_CAP_STROKE_CLASS = 'desktop-nav-cap-stroke'
-
-export const DESKTOP_NAV_BRIDGE_CLASS = 'desktop-nav-bridge'
-
+/** Desktop tab bar (see `globals.css`). */
 export const DESKTOP_NAV_TABS_CLASS = 'desktop-nav-tabs'
 
 /** Mobile section dropdown (see `globals.css`). */
@@ -49,7 +39,7 @@ export function getSectionMenuItemClassName(active: boolean): string {
   return `section-menu-item${active ? ' section-menu-item-active' : ''}`
 }
 
-/** Desktop tab pill sizing — shared by live tabs and skeleton (border always reserved). */
+/** Desktop tab pill sizing (border always reserved so the active pill does not shift). */
 export function getDesktopNavTabClassName(active: boolean, interactive = false): string {
   const state = active
     ? 'border-neutral-200/80 bg-white text-black shadow-sm'
@@ -75,10 +65,13 @@ export const SOCIAL_LIST_LAYOUT_BASE = 'flex w-full h-[15rem] shrink-0 flex-col'
 /** Outer slot — fixed height; justify is applied on the keyed inner layer during transitions. */
 export const SOCIAL_LIST_SLOT_CLASS = `${SOCIAL_LIST_LAYOUT_BASE} relative`
 
-/** Top-align when fewer than 3 links; vertically center when full (inner animated layer only). */
+/**
+ * Top-align when fewer than 3 links; vertically center when full (inner animated layer only).
+ * Absolute so the leaving and arriving sections overlap during the crossfade.
+ */
 export function getSocialListInnerLayoutClass(sectionId: SectionId): string {
   const justify = SECTION_SOCIAL_COUNTS[sectionId] >= 3 ? 'justify-center' : 'justify-start'
-  return `relative z-10 flex h-full w-full flex-col ${justify}`
+  return `absolute inset-0 z-10 flex flex-col ${justify}`
 }
 
 /** Desktop home-page social list glass shell. */

@@ -5,10 +5,6 @@ import { motion, useReducedMotion } from 'framer-motion'
 import Image from 'next/image'
 import { POST_IMAGE_NATURAL } from '../data/postImageDimensions'
 import {
-  BACKGROUND_READY_ATTR,
-  BACKGROUND_READY_EVENT,
-} from '../lib/background-ready'
-import {
   SOCIAL_LINKS_BACKGROUND_RESUME,
   consumePendingBfcacheResume,
   shouldResumeBackgroundNavigation,
@@ -26,7 +22,7 @@ const imageUrls = [
 
 const MAX_IMAGES = 24
 const INITIAL_ON_SCREEN = Math.min(12, imageUrls.length)
-/** Images that must decode before the UI reveals (separate from spawn count). */
+/** Images that must decode before the photo layer fades in (separate from spawn count). The links never wait on it. */
 const MIN_VISIBLE_AT_LOAD = 6
 /** Viewport-height bands for initial spread (not progress lanes). */
 const INITIAL_VIEWPORT_BANDS = 5
@@ -947,8 +943,6 @@ export default function FloatingImages() {
     if (revealReadySentRef.current) return
     revealReadySentRef.current = true
     setIsRevealReady(true)
-    document.documentElement.setAttribute(BACKGROUND_READY_ATTR, '1')
-    window.dispatchEvent(new Event(BACKGROUND_READY_EVENT))
   }, [])
 
   const resumeFromBFCache = useCallback(() => {
@@ -975,13 +969,6 @@ export default function FloatingImages() {
       setImages(next)
       setIsRevealReady(true)
       setSceneKey((k) => k + 1)
-
-      try {
-        document.documentElement.setAttribute(BACKGROUND_READY_ATTR, '1')
-        window.dispatchEvent(new Event(BACKGROUND_READY_EVENT))
-      } catch {
-        /* noop */
-      }
       return true
     }
 

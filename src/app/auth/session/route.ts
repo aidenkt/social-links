@@ -31,7 +31,9 @@ export async function GET(req: NextRequest) {
       picture: '/owner/picture',
       fallbackPicture: OWNER_PROFILE.picture,
     },
-    apps: session.apps ?? [],
+    // null: this sign-in predates the app switcher (or the tiles could not be read). The
+    // corner sends the owner through /login?refresh=1 once so the next session has them.
+    apps: session.apps,
     csrf: session.csrf,
   })
 }

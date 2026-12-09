@@ -1,6 +1,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { NextRequest } from 'next/server'
 import { exportJWK, generateKeyPair, SignJWT, type JWK } from 'jose'
+import { randomToken, seal } from '../src/lib/auth/seal'
 
 /**
  * The route handlers end to end against a fake KT Accounts (global fetch stubbed):
@@ -159,6 +160,34 @@ describe('sign-in routes', () => {
     const token = calls.find((c) => c.url === `${ISS}/oauth/token`)!
     expect((token.init!.headers as Record<string, string>).authorization).toMatch(/^Basic /)
     expect(new URLSearchParams(String(token.init!.body)).has('client_id')).toBe(false)
+  })
+
+  it('a session from before the app switcher has no tiles, and ?refresh=1 signs in again to read them', async () => {
+    const old = await seal(env.SESSION_SECRET, 'session', { sub: 'user_1', kp: null, csrf: randomToken(32) }, 3600)
+    const { GET: sessionGET } = await import('../src/app/auth/session/route')
+    const s = await sessionGET(new NextRequest(`${SITE}/auth/session`, { headers: { cookie: `__Host-as.session=${old}`, 'sec-fetch-site': 'same-origin' } }))
+    expect(s.status).toBe(200)
+    expect((await s.json()).apps).toBeNull()
+
+    const { GET: loginGET } = await import('../src/app/login/route')
+    const stay = await loginGET(new NextRequest(`${SITE}/login`, { headers: { cookie: `__Host-as.session=${old}` } }))
+    expect(stay.status).toBe(303)
+    expect(stay.headers.get('location')).toBe(`${SITE}/`)
+
+    const refresh = await loginGET(new NextRequest(`${SITE}/login?refresh=1`, { headers: { cookie: `__Host-as.session=${old}` } }))
+    expect(refresh.status).toBe(303)
+    expect(new URL(refresh.headers.get('location')!).origin).toBe(ISS)
+    expect(cookieOf(refresh, '__Host-as.login')).toBeTruthy()
+  })
+
+  it('/login?refresh=1 leaves a session that already has tiles on the page', async () => {
+    const { to, login } = await startLogin()
+    const signedIn = await callback(`code=ktx_${'c'.repeat(43)}&state=${to.searchParams.get('state')}&iss=${encodeURIComponent(ISS)}`, login)
+    const session = cookieOf(signedIn, '__Host-as.session')!
+    const { GET: loginGET } = await import('../src/app/login/route')
+    const res = await loginGET(new NextRequest(`${SITE}/login?refresh=1`, { headers: { cookie: `__Host-as.session=${session}` } }))
+    expect(res.status).toBe(303)
+    expect(res.headers.get('location')).toBe(`${SITE}/`)
   })
 
   it('/auth/session without a session answers 401 and clears the hint', async () => {

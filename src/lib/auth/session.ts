@@ -7,7 +7,8 @@ import { randomToken, seal, unseal } from './seal'
  * Cookies (all Secure, SameSite=Lax, Path=/, __Host- prefixed so no subdomain can set them):
  *   __Host-as.login    sealed {state, nonce, verifier, redirectUri}, 10 minutes, HttpOnly
  *   __Host-as.session  sealed {sub, ktPicture, apps, csrf}, 7 days, HttpOnly. No tokens. apps: the
- *                      Your Apps tiles read at sign-in (they change on the next sign-in).
+ *                      Your Apps tiles read at sign-in (they change on the next sign-in). A session
+ *                      sealed before that field exists has no tiles; /login?refresh=1 reads them.
  *   __Host-as.owner    "1", readable by the page: only a hint to ask /auth/session, grants nothing
  */
 export const LOGIN_COOKIE = '__Host-as.login'

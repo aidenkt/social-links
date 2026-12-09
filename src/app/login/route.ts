@@ -9,13 +9,16 @@ export const dynamic = 'force-dynamic'
 
 /**
  * GET /login (not linked anywhere): start "Sign in with KT Account". Already signed in as
- * the owner: straight back to the page. Otherwise a fresh state, nonce and PKCE verifier go
- * into a sealed 10-minute cookie, and the browser goes to KT Accounts.
+ * the owner: straight back to the page, unless `?refresh=1` and that session never stored
+ * Your Apps tiles (a sign-in from before the switcher). Then a fresh state, nonce and PKCE
+ * verifier go into a sealed 10-minute cookie, and the browser goes to KT Accounts.
  */
 export async function GET(req: NextRequest) {
   const config = readAuthConfig()
   if (!config) return messagePage(MESSAGES.unavailable, { retry: false, status: 503 })
-  if (await readSession(req, config.sessionSecret)) return redirectTo(new URL('/', req.nextUrl.origin))
+  const session = await readSession(req, config.sessionSecret)
+  const refreshApps = req.nextUrl.searchParams.get('refresh') === '1' && session?.apps == null
+  if (session && !refreshApps) return redirectTo(new URL('/', req.nextUrl.origin))
 
   const login = {
     state: randomToken(32),

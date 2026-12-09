@@ -39,6 +39,30 @@ interface Kit {
 
 const kit = () => (window as unknown as { ktAccounts?: Kit }).ktAccounts
 
+/** One try per browser at re-reading Your Apps for a session that never stored them. */
+const APPS_REFRESH = 'as.apps-refresh'
+let appsRefreshTried = false
+
+function beginAppsRefresh(): boolean {
+  try {
+    if (sessionStorage.getItem(APPS_REFRESH) === '1') return false
+    sessionStorage.setItem(APPS_REFRESH, '1')
+    return true
+  } catch {
+    if (appsRefreshTried) return false
+    appsRefreshTried = true
+    return true
+  }
+}
+
+function clearAppsRefresh() {
+  try {
+    sessionStorage.removeItem(APPS_REFRESH)
+  } catch {
+    /* a private window has no storage; the in-memory flag is enough */
+  }
+}
+
 function hasHint(): boolean {
   try {
     return document.cookie.split(/;\s*/).some((c) => c === `${HINT_COOKIE}=1`)
@@ -93,7 +117,19 @@ export default function OwnerCorner() {
       .then((r) => (r.ok ? r.json() : null))
       .then((body: unknown) => {
         const b = body as { signedIn?: unknown; profile?: Profile; apps?: unknown; csrf?: unknown } | null
-        if (b && b.signedIn === true && b.profile && typeof b.csrf === 'string') setOwner({ profile: b.profile, apps: Array.isArray(b.apps) ? b.apps : [], csrf: b.csrf })
+        if (!(b && b.signedIn === true && b.profile && typeof b.csrf === 'string')) return
+        // A session from before the switcher has no tiles. One sign-in reads them; KT sends
+        // the owner straight back when they are already signed in there.
+        if (!Array.isArray(b.apps)) {
+          if (beginAppsRefresh()) {
+            window.location.assign('/login?refresh=1')
+            return
+          }
+          setOwner({ profile: b.profile, apps: [], csrf: b.csrf })
+          return
+        }
+        clearAppsRefresh()
+        setOwner({ profile: b.profile, apps: b.apps, csrf: b.csrf })
       })
       .catch(() => {})
     return () => ctl.abort()

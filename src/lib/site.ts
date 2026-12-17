@@ -90,10 +90,10 @@ export function buildPageMetadata(pathname = ''): Metadata {
 
   return {
     metadataBase: siteUrl,
-    title: {
-      default: tabTitle,
-      template: `%s · ${PERSON_NAME}`,
-    },
+    // A section page's title is already whole, so the layout's template must not add the name again.
+    title: sectionLabel
+      ? { absolute: tabTitle }
+      : { default: tabTitle, template: `%s · ${PERSON_NAME}` },
     description,
     keywords: [...PERSON_KEYWORDS],
     applicationName: `${PERSON_ALIAS} Social Links`,

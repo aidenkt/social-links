@@ -123,6 +123,7 @@ describe('sign-in routes', () => {
     ])
     // Share Usage Info from KT Accounts, kept for the analytics loader as on/off only.
     expect(body.shareUsage).toBe(true)
+    expect(body.analytics).toBe(true)
 
     const { POST } = await import('../src/app/auth/logout/route')
     const noToken = await POST(new NextRequest(`${SITE}/auth/logout`, { method: 'POST', headers: { cookie: `__Host-as.session=${sessionCookie}`, origin: SITE } }))

@@ -36,6 +36,10 @@ export async function GET(req: NextRequest) {
     apps: session.apps,
     // Share Usage Info from KT Accounts (read at sign-in): the analytics loader's on/off only.
     shareUsage: session.shareUsage,
+    // Whether analytics may run for this signed-in person, as KT Accounts' whoami decides it: their
+    // choice, or (not chosen) on unless this browser sends Global Privacy Control or Do Not Track.
+    // Session recording starts only when this is true.
+    analytics: session.shareUsage ?? !(req.headers.get('sec-gpc') === '1' || req.headers.get('dnt') === '1'),
     csrf: session.csrf,
   })
 }

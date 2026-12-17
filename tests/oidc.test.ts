@@ -212,3 +212,15 @@ describe('identity report', () => {
     expect(b.length).toBeLessThan(400 * 1024)
   })
 })
+
+describe('Share Usage Info from /oauth/apps', () => {
+  it('reads true, false and null, and anything else as null', async () => {
+    const { fetchAccountExtras } = await import('../src/lib/auth/oidc')
+    for (const [given, want] of [[true, true], [false, false], [null, null], ['yes', null], [undefined, null]] as const) {
+      const fake = (async () => Response.json({ apps: [], shareUsage: given })) as unknown as typeof fetch
+      expect((await fetchAccountExtras('https://accounts.aidenkt.com', 'kto_x', fake)).shareUsage).toBe(want)
+    }
+    const down = (async () => { throw new TypeError('offline') }) as unknown as typeof fetch
+    expect(await fetchAccountExtras('https://accounts.aidenkt.com', 'kto_x', down)).toEqual({ apps: null, shareUsage: null })
+  })
+})

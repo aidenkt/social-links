@@ -45,7 +45,7 @@ beforeEach(() => {
       { id: 'a1', name: 'akt.gg', href: 'https://akt.gg/', iconUrl: `${ISS}/media/a/x.svg`, builtin: null, color: 'disney-pink', accent: '#FF4FA0' },
       { id: 'a2', name: 'Bad', href: 'javascript:alert(1)', iconUrl: null, builtin: null, color: '', accent: '#000000' },
       { id: 'a3', name: 'Elsewhere icon', href: 'https://x.test/', iconUrl: 'https://evil.test/i.png', builtin: null, color: '', accent: 'red' },
-    ] })
+    ], shareUsage: true })
     return new Response('not found', { status: 404 })
   })
 })
@@ -121,6 +121,8 @@ describe('sign-in routes', () => {
       { id: 'a1', name: 'akt.gg', href: 'https://akt.gg/', iconUrl: `${ISS}/media/a/x.svg`, builtin: null, color: 'disney-pink', accent: '#FF4FA0' },
       { id: 'a3', name: 'Elsewhere icon', href: 'https://x.test/', iconUrl: null, builtin: null, color: '', accent: '#15DD7D' },
     ])
+    // Share Usage Info from KT Accounts, kept for the analytics loader as on/off only.
+    expect(body.shareUsage).toBe(true)
 
     const { POST } = await import('../src/app/auth/logout/route')
     const noToken = await POST(new NextRequest(`${SITE}/auth/logout`, { method: 'POST', headers: { cookie: `__Host-as.session=${sessionCookie}`, origin: SITE } }))

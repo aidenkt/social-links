@@ -242,6 +242,20 @@ export interface AppTile {
  * origin, are kept (the kit draws nothing else either).
  */
 export async function fetchApps(issuer: string, accessToken: string, fetchImpl: typeof fetch = fetch): Promise<AppTile[] | null> {
+  return (await fetchAccountExtras(issuer, accessToken, fetchImpl)).apps
+}
+
+/**
+ * /oauth/apps: the Your Apps tiles, and the person's Share Usage Info in KT Accounts (true, false,
+ * or null while not chosen). The setting is only read as on/off for this site's own analytics; it
+ * is never sent anywhere.
+ */
+export async function fetchAccountExtras(
+  issuer: string,
+  accessToken: string,
+  fetchImpl: typeof fetch = fetch
+): Promise<{ apps: AppTile[] | null; shareUsage: boolean | null }> {
+  const none = { apps: null, shareUsage: null }
   try {
     const r = await fetchImpl(new URL('/oauth/apps', issuer), {
       headers: { authorization: `Bearer ${accessToken}`, accept: 'application/json' },
@@ -251,12 +265,15 @@ export async function fetchApps(issuer: string, accessToken: string, fetchImpl: 
     })
     if (!r.ok) {
       console.warn('[kt-signin] /oauth/apps', r.status)
-      return null
+      return none
     }
-    const body = (await r.json()) as { apps?: unknown }
-    return cleanApps(body.apps, new URL(issuer).origin)
+    const body = (await r.json()) as { apps?: unknown; shareUsage?: unknown }
+    return {
+      apps: cleanApps(body.apps, new URL(issuer).origin),
+      shareUsage: typeof body.shareUsage === 'boolean' ? body.shareUsage : null,
+    }
   } catch {
-    return null
+    return none
   }
 }
 

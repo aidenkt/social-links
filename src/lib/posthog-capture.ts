@@ -24,6 +24,8 @@ export function captureEvent(
   options: CaptureOptions = {}
 ): void {
   if (typeof window === 'undefined') return
+  // PostHog is started only for visitors who share usage information (instrumentation-client.ts).
+  if (!posthog.__loaded) return
 
   posthog.capture(event, cleanProperties(properties), {
     send_instantly: options.sendInstantly ?? true,

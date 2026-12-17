@@ -34,6 +34,8 @@ export async function GET(req: NextRequest) {
     // null: this sign-in predates the app switcher (or the tiles could not be read). The
     // corner sends the owner through /login?refresh=1 once so the next session has them.
     apps: session.apps,
+    // Share Usage Info from KT Accounts (read at sign-in): the analytics loader's on/off only.
+    shareUsage: session.shareUsage,
     csrf: session.csrf,
   })
 }

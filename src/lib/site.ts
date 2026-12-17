@@ -85,11 +85,14 @@ export function buildPageMetadata(pathname = ''): Metadata {
 
   const ogImage = new URL('/favicon.png', siteUrl)
 
+  // The browser tab stays short: the name, or the section then the name.
+  const tabTitle = sectionLabel ? `${sectionLabel} · ${PERSON_NAME}` : PERSON_NAME
+
   return {
     metadataBase: siteUrl,
     title: {
-      default: SITE_TITLE,
-      template: `%s | ${PERSON_NAME} (${PERSON_ALIAS})`,
+      default: tabTitle,
+      template: `%s · ${PERSON_NAME}`,
     },
     description,
     keywords: [...PERSON_KEYWORDS],

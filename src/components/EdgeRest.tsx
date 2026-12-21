@@ -28,7 +28,8 @@ export default function EdgeRest() {
     const restoration = history.scrollRestoration
     history.scrollRestoration = 'manual'
 
-    let resting = false
+    // edgeRestEarlyScript (layout.tsx) may already have set it before the first paint.
+    let resting = root.classList.contains('edge-rest')
     const rest = () => {
       if (resting && window.scrollY >= 0 && window.scrollY !== EDGE) window.scrollTo(0, EDGE)
     }

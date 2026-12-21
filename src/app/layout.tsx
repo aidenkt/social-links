@@ -48,6 +48,18 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+/**
+ * Safari settles the top bar's look from the first paint, so a link page has to rest past the top
+ * strip before it ever paints (as aidenkt.com does); waiting for React leaves a flat band on top.
+ * Runs at the end of the body, once the page is parsed. EdgeRest takes over after hydration.
+ */
+const edgeRestEarlyScript = `(function(){try{
+var iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if(!iOS||!document.querySelector('.edge-page'))return;
+var r=document.documentElement;r.style.setProperty('--edge','140px');r.classList.add('edge','edge-rest');
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+window.scrollTo(0,140);}catch(e){}})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -71,6 +83,7 @@ export default function RootLayout({
           {children}
         </div>
         <OwnerCorner />
+        <script dangerouslySetInnerHTML={{ __html: edgeRestEarlyScript }} />
       </body>
     </html>
   );

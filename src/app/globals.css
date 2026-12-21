@@ -61,7 +61,8 @@ body::before {
 /* iPhone Safari draws the page under its bars only from page that scrolls (EdgeRest.tsx): on a
    one-screen view the page gets a strip above and below, the root rests scrolled past the top one,
    and the Background moves from the screen onto the body so it reaches into both strips. Its scene
-   and shades keep to the screen-sized box between the strips, so the screen looks the same. */
+   keeps to the screen-sized box between the strips; the shades cover the strips too, so the top and
+   bottom bars carry on the same tint instead of a plain white band. */
 html.edge-rest {
   height: auto;
   max-height: none;

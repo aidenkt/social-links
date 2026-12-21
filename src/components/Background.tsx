@@ -1176,16 +1176,16 @@ export default function FloatingImages() {
       <div
         className={
           narrowViewport
-            ? 'bg-screen absolute inset-0 z-0 bg-gradient-to-b from-sky-100/[0.3] via-transparent to-amber-900/[0.055]'
-            : 'bg-screen absolute inset-0 z-0 bg-gradient-to-b from-sky-100/[0.22] via-transparent to-amber-950/[0.12]'
+            ? 'absolute inset-0 z-0 bg-gradient-to-b from-sky-100/[0.3] via-transparent to-amber-900/[0.055]'
+            : 'absolute inset-0 z-0 bg-gradient-to-b from-sky-100/[0.22] via-transparent to-amber-950/[0.12]'
         }
         aria-hidden
       />
       <div
         className={
           narrowViewport
-            ? 'bg-screen absolute inset-0 z-0 bg-[radial-gradient(ellipse_85%_55%_at_50%_-5%,rgba(255,255,255,0.52),transparent_55%)]'
-            : 'bg-screen absolute inset-0 z-0 bg-[radial-gradient(ellipse_85%_55%_at_50%_-5%,rgba(255,255,255,0.45),transparent_55%)]'
+            ? 'absolute inset-0 z-0 bg-[radial-gradient(ellipse_85%_55%_at_50%_-5%,rgba(255,255,255,0.52),transparent_55%)]'
+            : 'absolute inset-0 z-0 bg-[radial-gradient(ellipse_85%_55%_at_50%_-5%,rgba(255,255,255,0.45),transparent_55%)]'
         }
         aria-hidden
       />
@@ -1348,16 +1348,16 @@ export default function FloatingImages() {
       <div
         className={
           narrowViewport
-            ? 'bg-screen absolute inset-0 z-[2] shadow-[inset_0_0_80px_rgba(0,0,0,0.07),inset_0_-60px_100px_rgba(0,0,0,0.1)]'
-            : 'bg-screen absolute inset-0 z-[2] shadow-[inset_0_0_100px_rgba(0,0,0,0.14),inset_0_-80px_140px_rgba(0,0,0,0.18)]'
+            ? 'absolute inset-0 z-[2] shadow-[inset_0_0_80px_rgba(0,0,0,0.07),inset_0_-60px_100px_rgba(0,0,0,0.1)]'
+            : 'absolute inset-0 z-[2] shadow-[inset_0_0_100px_rgba(0,0,0,0.14),inset_0_-80px_140px_rgba(0,0,0,0.18)]'
         }
         aria-hidden
       />
       <div
         className={
           narrowViewport
-            ? 'bg-screen absolute inset-0 z-[3] bg-gradient-to-t from-black/[0.045] via-transparent to-white/[0.055]'
-            : 'bg-screen absolute inset-0 z-[3] bg-gradient-to-t from-black/[0.08] via-transparent to-white/[0.04]'
+            ? 'absolute inset-0 z-[3] bg-gradient-to-t from-black/[0.045] via-transparent to-white/[0.055]'
+            : 'absolute inset-0 z-[3] bg-gradient-to-t from-black/[0.08] via-transparent to-white/[0.04]'
         }
         aria-hidden
       />

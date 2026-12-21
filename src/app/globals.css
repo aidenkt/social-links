@@ -58,6 +58,35 @@ body::before {
   background-size: 20px 20px;
 }
 
+/* iPhone Safari draws the page under its bars only from page that scrolls (EdgeRest.tsx): on a
+   one-screen view the page gets a strip above and below, the root rests scrolled past the top one,
+   and the Background moves from the screen onto the body so it reaches into both strips. Its scene
+   and shades keep to the screen-sized box between the strips, so the screen looks the same. */
+html.edge-rest {
+  height: auto;
+  max-height: none;
+  overflow-y: hidden;
+}
+html.edge-rest body {
+  height: auto;
+  min-height: calc(100dvh + 2 * var(--edge));
+  padding-block: var(--edge);
+}
+html.edge-rest .edge-screen {
+  height: 100dvh;
+}
+html.edge-rest .edge-page {
+  position: static;
+}
+html.edge-rest body::before,
+html.edge-rest .bg-layer {
+  position: absolute;
+}
+html.edge-rest .bg-screen {
+  top: var(--edge);
+  bottom: var(--edge);
+}
+
 /* Glass panel material — keep in sync with `src/lib/social-panel.ts` */
 @layer components {
   .glass-panel {

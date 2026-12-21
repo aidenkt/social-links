@@ -1,3 +1,4 @@
+import type { Viewport } from "next";
 import localFont from "next/font/local";
 import { PLATFORM_ICON_PATHS } from "../lib/platform-icons";
 import {
@@ -40,6 +41,13 @@ const geistMono = localFont({
 
 export const metadata = buildPageMetadata();
 
+/** viewport-fit=cover lets the page reach under iPhone Safari's bars (see EdgeRest). */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -59,7 +67,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased max-md:h-full max-md:min-h-0 max-md:overflow-hidden max-md:overscroll-none`}
       >
-        <div className="max-md:h-full max-md:min-h-0 max-md:max-h-[100dvh] max-md:overflow-hidden max-md:overscroll-none md:contents">
+        <div className="edge-screen max-md:h-full max-md:min-h-0 max-md:max-h-[100dvh] max-md:overflow-hidden max-md:overscroll-none md:contents">
           {children}
         </div>
         <OwnerCorner />

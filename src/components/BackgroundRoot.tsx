@@ -2,6 +2,7 @@
 
 import { useLayoutEffect } from 'react'
 import Background from './Background'
+import EdgeRest from './EdgeRest'
 import {
   dispatchBackgroundResume,
   setPendingBfcacheResume,
@@ -26,5 +27,10 @@ export default function BackgroundRoot() {
     return () => window.removeEventListener('pageshow', onPageShow)
   }, [])
 
-  return <Background />
+  return (
+    <>
+      <EdgeRest />
+      <Background />
+    </>
+  )
 }

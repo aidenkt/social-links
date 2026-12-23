@@ -202,6 +202,37 @@
           "buttonColor": "#5865F2"
         }
       ]
+    },
+    {
+      "id": "build",
+      "label": "Aiden",
+      "description": "Hidden page at /build, linked from things I make",
+      "links": [
+        {
+          "platform": "Website",
+          "handle": "aidenkt.com",
+          "cta": "Visit",
+          "url": "https://aidenkt.com",
+          "icon": "/platform/website.webp",
+          "buttonColor": "#225FFD"
+        },
+        {
+          "platform": "Twitter",
+          "handle": "@aidnkt",
+          "cta": "Follow",
+          "url": "https://twitter.com/aidnkt",
+          "icon": "/platform/twitter.webp",
+          "buttonColor": "#2188F6"
+        },
+        {
+          "platform": "Instagram",
+          "handle": "@aidentabrizi",
+          "cta": "Follow",
+          "url": "https://instagram.com/aidentabrizi",
+          "icon": "/platform/instagram.webp",
+          "buttonColor": "#FF0068"
+        }
+      ]
     }
   ]
 }

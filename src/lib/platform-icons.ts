@@ -17,5 +17,6 @@ export const PLATFORM_ICON_PATHS = [
   '/platform/tidal.webp',
   '/platform/tiktok.webp',
   '/platform/twitter.webp',
+  '/platform/website.webp',
   '/platform/youtube.webp',
 ] as const

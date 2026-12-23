@@ -9,6 +9,7 @@ export const SECTION_SOCIAL_COUNTS: Record<SectionId, number> = {
   playlists: 3,
   work: 3,
   contact: 2,
+  build: 3,
 }
 
 /** Glass panel shell + tint shim (defined in `globals.css` — keep both in sync). */

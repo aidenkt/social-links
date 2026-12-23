@@ -3,7 +3,7 @@ import { PLATFORM_ICON_PATHS } from './platform-icons'
 import type { SectionId } from './sections'
 
 /** The sections, in the order the page shows them. The editor changes their links, not the list. */
-export const SECTION_IDS: readonly SectionId[] = ['main', 'text', 'photos', 'videos', 'playlists', 'work', 'contact']
+export const SECTION_IDS: readonly SectionId[] = ['main', 'text', 'photos', 'videos', 'playlists', 'work', 'contact', 'build']
 
 export const LIMITS = { platform: 40, handle: 80, cta: 20, url: 500, description: 120, linksPerSection: 20 } as const
 

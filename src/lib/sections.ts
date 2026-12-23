@@ -6,6 +6,13 @@ export type SectionId =
   | 'playlists'
   | 'work'
   | 'contact'
+  | 'build'
+
+/**
+ * Sections with a page of their own that nothing on the site points to: not in the tab bar, the
+ * sitemap or llms.txt. /build is where "Aiden" in the KT Tools pill goes.
+ */
+export const HIDDEN_SECTIONS: readonly SectionId[] = ['build']
 
 const SECTION_ALIASES: Record<string, SectionId> = {
   main: 'main',

@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { NextRequest } from 'next/server'
 import data from '../src/lib/links.json'
-import { LINK_SECTIONS } from '../src/lib/links'
+import { LINK_SECTIONS, LISTED_SECTIONS } from '../src/lib/links'
+import { getSitemapPaths } from '../src/lib/site'
+import { GET as llms } from '../src/app/llms.txt/route'
 import { checkSections, linkProblem } from '../src/lib/links-schema'
 import { startSession } from '../src/lib/auth/session'
 
@@ -16,7 +18,13 @@ const good = { platform: 'GitHub', handle: 'aidenkt', cta: 'Follow', url: 'https
 describe('links.json', () => {
   it('passes its own checks and is what the page shows', () => {
     expect(checkSections(data.sections)).toEqual(LINK_SECTIONS)
-    expect(LINK_SECTIONS.map((s) => s.id)).toEqual(['main', 'text', 'photos', 'videos', 'playlists', 'work', 'contact'])
+    expect(LINK_SECTIONS.map((s) => s.id)).toEqual(['main', 'text', 'photos', 'videos', 'playlists', 'work', 'contact', 'build'])
+  })
+
+  it('keeps the hidden page out of the tabs, the sitemap and llms.txt', async () => {
+    expect(LISTED_SECTIONS.map((s) => s.id)).toEqual(['main', 'text', 'photos', 'videos', 'playlists', 'work', 'contact'])
+    expect(getSitemapPaths()).not.toContain('/build')
+    expect(await llms().text()).not.toMatch(/build/i)
   })
 
   it('refuses bad links, missing or reordered sections', () => {

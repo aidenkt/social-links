@@ -1,4 +1,4 @@
-import { LINK_SECTIONS } from '../../lib/links'
+import { LISTED_SECTIONS } from '../../lib/links'
 import {
   CANONICAL_SITE_URL,
   PERSON_ALIAS,
@@ -38,7 +38,7 @@ export function GET(): Response {
   )
   lines.push('')
 
-  for (const section of LINK_SECTIONS) {
+  for (const section of LISTED_SECTIONS) {
     lines.push(`## ${section.label}`)
     const sectionUrl = new URL(section.id, siteUrl).href
     lines.push(`Section page: ${sectionUrl}`)

@@ -21,3 +21,9 @@ Environment variables (Vercel, production and preview; never `NEXT_PUBLIC_`):
 
 `npm test` runs the sign-in tests. `npm run kit:pin` pins the KT Accounts kit. `node scripts/make-owner-picture.mjs` rebuilds the
 512x512 picture reported to KT Accounts from `public/favicon.png`.
+
+## The hidden page
+
+[aiden.social/build](https://aiden.social/build) is the home page opened on links the tab bar doesn't have (website, Twitter, Instagram).
+"Aiden" in the KT Tools pill goes there. It isn't in the tabs, the sitemap, llms.txt or search. Its links are the `build` section of
+`links.json`, shown as "Aiden" in the editor.

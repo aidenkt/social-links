@@ -31,7 +31,7 @@ import {
   SECTION_MENU_TRIGGER_CLASS,
 } from '../lib/social-panel'
 import { normalizeSectionParam, type SectionId } from '../lib/sections'
-import { LINK_SECTIONS } from '../lib/links'
+import { LINK_SECTION_BY_ID, LINK_SECTIONS, LISTED_SECTIONS } from '../lib/links'
 import { captureEvent } from '../lib/posthog-capture'
 
 // Quick crossfade: the new section comes in while the old one leaves (layers are absolutely
@@ -66,8 +66,8 @@ function SocialListSectionLayer({
   )
 }
 
-// Define the sections array with section IDs as 'id'
-const sections = LINK_SECTIONS.map(({ id, label, description }) => ({
+// The tabs. A hidden section can still be the one showing (see /build): then no tab is selected.
+const sections = LISTED_SECTIONS.map(({ id, label, description }) => ({
   id,
   label,
   content: description,
@@ -244,7 +244,8 @@ export default function SectionPicker({
     handleSectionChange(nextSection.id as SectionId)
   }
 
-  const activeLabel = sections.find((section) => section.id === activeSection)?.label
+  const activeLabel = LINK_SECTION_BY_ID[activeSection].label
+  const activeIsTab = sections.some((section) => section.id === activeSection)
   const socialPanelShellClass = getSocialPanelShellClass(activeSection)
 
   const renderContent = () => {
@@ -381,7 +382,7 @@ export default function SectionPicker({
 			  id={`section-tab-${section.id}`}
 			  aria-controls={SECTION_PANEL_ID}
 			  aria-selected={activeSection === section.id}
-			  tabIndex={activeSection === section.id ? 0 : -1}
+			  tabIndex={activeSection === section.id || (!activeIsTab && index === 0) ? 0 : -1}
 			  onClick={() => handleSectionChange(section.id as SectionId)}
 			  onKeyDown={(event) => handleTabKeyDown(event, index)}
 			  className={getDesktopNavTabClassName(activeSection === section.id, true)}
@@ -402,7 +403,7 @@ export default function SectionPicker({
 		className={`${socialPanelShellClass} max-md:hidden`}
 		id={SECTION_PANEL_ID}
 		role="tabpanel"
-		aria-labelledby={`section-tab-${activeSection}`}
+		{...(activeIsTab ? { 'aria-labelledby': `section-tab-${activeSection}` } : { 'aria-label': activeLabel })}
 	  >
 		  <div aria-hidden className={GLASS_PANEL_SHIM_CLASS} />
 		  <div aria-hidden className={GLASS_PANEL_BRAND_TINT_CLASS} />

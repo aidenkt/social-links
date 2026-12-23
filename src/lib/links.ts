@@ -1,4 +1,4 @@
-import type { SectionId } from './sections'
+import { HIDDEN_SECTIONS, type SectionId } from './sections'
 import data from './links.json'
 import { checkSections } from './links-schema'
 
@@ -40,6 +40,9 @@ export interface LinkSection {
  * checks it, here at build time and in the editor's save.
  */
 export const LINK_SECTIONS: LinkSection[] = checkSections(data.sections)
+
+/** The sections the page and llms.txt list (all but the hidden ones). */
+export const LISTED_SECTIONS: LinkSection[] = LINK_SECTIONS.filter((s) => !HIDDEN_SECTIONS.includes(s.id))
 
 export const LINK_SECTION_BY_ID: Record<SectionId, LinkSection> = LINK_SECTIONS.reduce(
   (acc, section) => {

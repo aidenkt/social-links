@@ -205,7 +205,7 @@
     },
     {
       "id": "build",
-      "label": "Aiden",
+      "label": "Start Here",
       "description": "Hidden page at /build, linked from things I make",
       "links": [
         {

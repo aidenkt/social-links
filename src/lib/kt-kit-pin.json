@@ -2,8 +2,8 @@
   "origin": "https://accounts.aidenkt.com",
   "from": "https://accounts.aidenkt.com/kit/manifest.json",
   "js": {
-    "file": "kit.c43ee36ca5.js",
-    "integrity": "sha384-X+MvSmTB3yq7UA1x/bNjTvRVd254Z2Sfka53TJViASxckmVP3jrgwE0vcVUSylEx"
+    "file": "kit.6304fc45d6.js",
+    "integrity": "sha384-x8jBUazRAE9nTJ7HIZWoFeXd+FdjSaQNY3VfPHqFPmVBL3Gw1nr/MjUQIt/r8fWV"
   },
   "css": {
     "file": "kit.73961e73c1.css",

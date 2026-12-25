@@ -1,17 +1,5 @@
 import type { SectionId } from './sections'
 
-/** Social link count per section — keep in sync with `SectionPicker` `customComponents`. */
-export const SECTION_SOCIAL_COUNTS: Record<SectionId, number> = {
-  main: 3,
-  text: 3,
-  photos: 1,
-  videos: 2,
-  playlists: 3,
-  work: 3,
-  contact: 2,
-  build: 3,
-}
-
 /** Glass panel shell + tint shim (defined in `globals.css` — keep both in sync). */
 export const GLASS_PANEL_CLASS = 'glass-panel'
 
@@ -58,20 +46,22 @@ export function getDesktopNavTabClassName(active: boolean, interactive = false):
 }
 
 /**
- * Fixed 3-row slot — 3× card (~74px: 50px row + p-3) + 2× gap-2 (8px).
- * Same height on every section; only alignment changes inside.
+ * 3-row slot — 3× card (~74px: 50px row + p-3) + 2× gap-2 (8px).
+ * Same height on every section with up to 3 links (only alignment changes inside); more links make it taller.
  */
-export const SOCIAL_LIST_LAYOUT_BASE = 'flex w-full h-[15rem] shrink-0 flex-col'
+export const SOCIAL_LIST_LAYOUT_BASE = 'grid w-full min-h-[15rem] shrink-0 grid-cols-1'
 
-/** Outer slot — fixed height; justify is applied on the keyed inner layer during transitions. */
+/** Outer slot; justify is applied on the keyed inner layer during transitions. */
 export const SOCIAL_LIST_SLOT_CLASS = `${SOCIAL_LIST_LAYOUT_BASE} relative`
 
 /**
  * Top-align when fewer than 3 links; vertically center when full (inner animated layer only).
- * Absolute so the leaving and arriving sections overlap during the crossfade.
+ * Absolute so the leaving and arriving sections overlap during the crossfade. More than 3 links take part
+ * in the layout instead, so the slot grows to fit them; they overlap by sharing the slot's one grid cell.
  */
-export function getSocialListInnerLayoutClass(sectionId: SectionId): string {
-  const justify = SECTION_SOCIAL_COUNTS[sectionId] >= 3 ? 'justify-center' : 'justify-start'
+export function getSocialListInnerLayoutClass(linkCount: number): string {
+  if (linkCount > 3) return 'relative col-start-1 row-start-1 z-10 flex min-w-0 flex-col'
+  const justify = linkCount === 3 ? 'justify-center' : 'justify-start'
   return `absolute inset-0 z-10 flex flex-col ${justify}`
 }
 

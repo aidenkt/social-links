@@ -35,7 +35,7 @@ import { LINK_SECTION_BY_ID, LINK_SECTIONS, LISTED_SECTIONS } from '../lib/links
 import { captureEvent } from '../lib/posthog-capture'
 
 // Quick crossfade: the new section comes in while the old one leaves (layers are absolutely
-// positioned in the fixed-height slot, so they overlap instead of waiting on each other).
+// positioned in the slot (or share its grid cell), so they overlap instead of waiting on each other).
 const socialListSectionTransition = {
   initial: { opacity: 0, y: 6 },
   animate: { opacity: 1, y: 0 },
@@ -52,7 +52,7 @@ function SocialListSectionLayer({
   children: ReactNode
   reduceMotion: boolean
 }) {
-  const [layoutClass] = useState(() => getSocialListInnerLayoutClass(sectionId))
+  const [layoutClass] = useState(() => getSocialListInnerLayoutClass(LINK_SECTION_BY_ID[sectionId].links.length))
 
   return (
     <motion.div

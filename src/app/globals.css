@@ -108,6 +108,18 @@ html.edge-rest .bg-screen {
     overflow: visible;
   }
 
+  /* Mobile headline + menu intro — CSS, so it plays at first paint instead of waiting for React */
+  .mobile-intro {
+    animation: mobile-intro 500ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  @keyframes mobile-intro {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+    }
+  }
+
   /* Mobile section picker — same card language as SocialAccount rows */
   .section-menu-trigger {
     @apply flex w-full min-h-[2.75rem] cursor-pointer items-center justify-between gap-2.5 rounded-lg border border-neutral-200/70 bg-white px-3 py-2 text-left shadow-sm transition-[transform,box-shadow,border-color] duration-300 ease-out [-webkit-tap-highlight-color:transparent] hover:border-white/90 hover:shadow-md active:scale-[0.99] focus:outline-none focus-visible:border-white/90 focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2;

@@ -264,11 +264,6 @@ export default function SectionPicker({
 	</p>
   )
 
-  const mobileIntroTransition = {
-	duration: 0.5,
-	ease: [0.22, 1, 0.36, 1] as const,
-  }
-
   if (!showSectionControls) {
 	return (
 	  <div className="flex w-full min-w-0 shrink-0 flex-col gap-3 px-0 py-1 md:gap-3">
@@ -294,12 +289,7 @@ export default function SectionPicker({
 		  className={`${GLASS_PANEL_MENU_OVERFLOW_CLASS} gap-3 ${GLASS_PANEL_PADDING_CLASS} md:hidden`}
 		  contentClassName="flex min-h-0 flex-col gap-3 overflow-visible"
 		>
-		  <motion.div
-		    initial={reduceMotion ? false : { opacity: 0, y: 10, scale: 0.985 }}
-		    animate={{ opacity: 1, y: 0, scale: 1 }}
-		    transition={reduceMotion ? { duration: 0 } : mobileIntroTransition}
-		    className="flex flex-col gap-3 overflow-visible"
-		  >
+		  <div className="mobile-intro flex flex-col gap-3 overflow-visible">
 		  <div className="px-1 text-center">{headlineEl}</div>
 		  <div className={`relative overflow-visible ${isDropdownOpen ? 'z-30' : 'z-10'}`}>
 		  <button
@@ -357,7 +347,7 @@ export default function SectionPicker({
 			)}
 		  </AnimatePresence>
 		  </div>
-		</motion.div>
+		</div>
 		<div className={`${SOCIAL_LIST_SLOT_CLASS} z-0`}>
 		  <AnimatePresence initial={false}>
 		    <SocialListSectionLayer key={activeSection} sectionId={activeSection} reduceMotion={reduceMotion}>

@@ -40,6 +40,8 @@ async function start() {
     defaults: '2026-01-30',
     person_profiles: 'always',
     capture_exceptions: true,
+    // No surveys run here; without this every first visit downloads their 51 KB script.
+    disable_surveys: true,
     // Off until /auth/session shows a signed-in KT Account with analytics allowed; typed text is masked.
     disable_session_recording: true,
     session_recording: { maskAllInputs: true },

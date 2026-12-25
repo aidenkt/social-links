@@ -175,6 +175,27 @@ export default function SectionPicker({
     }
   }, [showSectionControls, pathname])
 
+  // Once the page has loaded, fetch the other sections' icons so switching shows them at once.
+  const otherIconsRef = useRef<HTMLImageElement[]>([])
+  useEffect(() => {
+    if (!showSectionControls) return
+
+    const fetchIcons = () => {
+      const paths = new Set(LISTED_SECTIONS.flatMap((section) => section.links.map((link) => link.icon)))
+      otherIconsRef.current = Array.from(paths, (path) => {
+        const icon = new window.Image()
+        icon.src = path
+        return icon
+      })
+    }
+    if (document.readyState === 'complete') {
+      fetchIcons()
+      return
+    }
+    window.addEventListener('load', fetchIcons, { once: true })
+    return () => window.removeEventListener('load', fetchIcons)
+  }, [showSectionControls])
+
   const handleSectionChange = (sectionId: SectionId) => {
 	captureEvent('section_changed', {
 	  section: sectionId,

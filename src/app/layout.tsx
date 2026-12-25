@@ -1,6 +1,5 @@
 import type { Viewport } from "next";
 import localFont from "next/font/local";
-import { PLATFORM_ICON_PATHS } from "../lib/platform-icons";
 import {
   BFCACHE_PENDING_KEY,
   SOCIAL_LINKS_BACKGROUND_RESUME,
@@ -74,9 +73,6 @@ export default function RootLayout({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: bgPageshowScript }} />
-        {PLATFORM_ICON_PATHS.map((href) => (
-          <link key={href} rel="preload" href={href} as="image" />
-        ))}
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased max-md:h-full max-md:min-h-0 max-md:overflow-hidden max-md:overscroll-none`}

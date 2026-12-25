@@ -64,6 +64,7 @@ export default function SocialAccount({
             width={50}
             height={50}
             unoptimized
+            loading="eager"
             draggable={false}
           />
         </div>

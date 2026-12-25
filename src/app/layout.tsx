@@ -37,6 +37,8 @@ const geistMono = localFont({
   src: "./fonts/GeistMonoVF.woff",
   variable: "--font-geist-mono",
   weight: "100 900",
+  // Only the owner's pages (/settings, /edit) use it; they load it when they need it.
+  preload: false,
 });
 
 export const metadata = buildPageMetadata();
